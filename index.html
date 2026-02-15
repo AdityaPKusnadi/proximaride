@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Cache-bust version to avoid stale CSS -->
-  <link rel="stylesheet" href="style.css?v=20260214">
+  <link rel="stylesheet" href="style.css?v=20260215">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute; width:0; height:0; overflow:hidden;">
@@ -41,19 +41,37 @@
         <a class="brand" href="#">
           <img src="https://proximaride.com/assets/Proximaride%20logo.png" alt="ProximaRide logo">
         </a>
-        <nav class="nav-menu" aria-label="Primary navigation">
-          <a href="#">Students</a>
-          <a href="#">Post a Ride</a>
-          <a href="#">Find a Ride</a>
-          <button class="lang desktop-only" aria-label="Language selector"><span class="flag" aria-hidden="true">🇺🇸</span>EN</button>
+        <nav class="nav-menu" aria-label="Navigation search">
+          <div class="nav-links" aria-label="Primary navigation">
+            <a href="#">Students</a>
+            <a href="#">Post a Ride</a>
+            <a href="#">Find a Ride</a>
+            <button class="lang desktop-only" aria-label="Language selector"><span class="flag" aria-hidden="true">🇺🇸</span>EN</button>
+          </div>
+          <div class="nav-search-compact" aria-hidden="true">
+            <form class="compact-search" id="nav-search">
+              <label class="input-chip">
+                <i class="bi bi-geo-alt-fill icon" aria-hidden="true"></i>
+                <input type="text" placeholder="From" aria-label="From">
+              </label>
+              <label class="input-chip">
+                <i class="bi bi-geo-alt-fill icon" aria-hidden="true"></i>
+                <input type="text" placeholder="To" aria-label="To">
+              </label>
+              <button type="button" class="date-pill icon-only" aria-label="Pick a date">
+                <i class="bi bi-calendar-event icon" aria-hidden="true"></i>
+              </button>
+              <button type="submit" class="ghost-btn icon-only" aria-label="Search">
+                <i class="bi bi-search"></i>
+              </button>
+            </form>
+          </div>
         </nav>
         <div class="nav-actions">
-          <button class="icon-circle mobile-only" aria-label="Post a Ride">
+          <button class="icon-circle post-icon" aria-label="Post a Ride">
             <i class="bi bi-plus-lg"></i>
           </button>
-          <button class="pill secondary desktop-only" aria-label="Log in">Log in</button>
-          <button class="pill primary desktop-only" aria-label="Sign up">Sign up</button>
-          <button class="user-toggle mobile-only" id="user-toggle" aria-haspopup="true" aria-expanded="false" aria-label="User menu">
+          <button class="user-toggle" id="user-toggle" aria-haspopup="true" aria-expanded="false" aria-label="User menu">
             <span class="avatar-circle"><i class="bi bi-person-fill"></i></span>
             <i class="bi bi-chevron-down caret"></i>
           </button>
@@ -61,32 +79,15 @@
             <button class="pill secondary" role="menuitem">Log in</button>
             <button class="pill primary" role="menuitem">Sign up</button>
           </div>
+          <button class="pill secondary auth desktop-only" aria-label="Log in">Log in</button>
+          <button class="pill primary auth desktop-only" aria-label="Sign up">Sign up</button>
           <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation">
             <span></span><span></span><span></span>
           </button>
         </div>
       </div>
-      <div class="nav-condensed" aria-hidden="true">
-        <form class="compact-search">
-          <label class="input-chip">
-            <i class="bi bi-geo-alt-fill icon" aria-hidden="true"></i>
-            <input type="text" placeholder="From" aria-label="From">
-          </label>
-          <label class="input-chip">
-            <i class="bi bi-geo-alt-fill icon" aria-hidden="true"></i>
-            <input type="text" placeholder="To" aria-label="To">
-          </label>
-          <button type="button" class="date-pill icon-only" aria-label="Pick a date">
-            <i class="bi bi-calendar-event icon" aria-hidden="true"></i>
-          </button>
-          <button type="submit" class="ghost-btn icon-only" aria-label="Search"><i class="bi bi-search"></i></button>
-        </form>
-      </div>
       <div class="mobile-drawer" id="mobile-drawer">
         <nav class="mobile-actions">
-          <a href="#">Students</a>
-          <a href="#">Post a Ride</a>
-          <a href="#">Find a Ride</a>
           <button class="icon-circle post-mobile" aria-label="Post a Ride">
             <i class="bi bi-plus-lg"></i>
           </button>
@@ -182,7 +183,7 @@
   <script>
     const nav = document.getElementById('nav');
     const hero = document.getElementById('hero');
-    const compact = document.querySelector('.nav-condensed');
+    const navSearch = document.querySelector('.nav-search-compact');
     const menuToggle = document.getElementById('menu-toggle');
     const mobileDrawer = document.getElementById('mobile-drawer');
     const userToggle = document.getElementById('user-toggle');
@@ -213,9 +214,12 @@
 
     function toggleCondensed() {
       const heroBottom = hero.getBoundingClientRect().bottom;
-      const pastHero = heroBottom <= 0;
-      nav.classList.toggle('is-scrolled', pastHero);
-      compact.setAttribute('aria-hidden', String(!pastHero));
+      const merged = heroBottom <= 0;
+      const stuck = window.scrollY > 6;
+      nav.classList.toggle('is-scrolled', merged);
+      nav.classList.toggle('is-stuck', stuck);
+      nav.classList.toggle('is-merged', merged);
+      if (navSearch) navSearch.setAttribute('aria-hidden', String(!merged));
     }
 
     window.addEventListener('scroll', toggleCondensed);
