@@ -71,7 +71,7 @@ button { font-family: inherit; cursor: pointer; }
     gap: 14px;
 }
 .nav-shell {
-    max-width: 1180px;
+    max-width: 1040px;
     margin: 0 auto;
     padding: 0 22px;
     position: relative;
@@ -145,6 +145,7 @@ button { font-family: inherit; cursor: pointer; }
     flex: 0 1 auto;
     min-width: 0;
     gap: 10px;
+    transition: flex-basis 240ms ease, max-width 240ms ease;
 }
 .nav-links {
     display: inline-flex;
@@ -152,6 +153,11 @@ button { font-family: inherit; cursor: pointer; }
     gap: 16px;
     font-weight: 700;
     color: var(--ink);
+    max-width: 720px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    transition: opacity 220ms ease, transform 220ms ease, max-width 260ms ease, flex-basis 260ms ease;
 }
 .nav-links a {
     padding: 10px 8px;
@@ -183,21 +189,24 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 .nav-search-compact {
-    display: none;
-    flex: 1 1 520px;
-    min-width: 360px;
-    max-width: 860px;
+    display: inline-flex;
+    flex: 0 1 0;
+    min-width: 0;
+    max-width: 0;
     justify-content: center;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.94);
+    transform-origin: center;
     pointer-events: none;
-    transition: opacity 220ms ease, transform 220ms ease;
+    overflow: hidden;
+    transition: max-width 260ms ease, flex-basis 260ms ease, opacity 220ms ease, transform 240ms ease;
 }
 .nav.is-merged .nav-search-compact,
 .nav.is-scrolled .nav-search-compact {
-    display: inline-flex;
+    flex: 1 1 520px;
+    max-width: 680px;
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     pointer-events: auto;
 }
 .nav-actions {
@@ -227,15 +236,33 @@ button { font-family: inherit; cursor: pointer; }
 .user-toggle { display: none; }
 .auth { display: inline-flex; }
 .pill.auth {
-    padding: 11px 20px;
+    padding: 11px 18px;
     font-size: 15px;
-    border-radius: 16px;
+    border-radius: 15px;
+}
+@media (max-width: 1280px) and (min-width: 1025px) {
+    .pill.auth {
+        padding: 12px 20px;
+        font-size: 15.5px;
+        border-radius: 16px;
+    }
 }
 .nav.is-merged .auth { display: none !important; }
 .nav.is-merged .post-icon,
 .nav.is-merged .user-toggle { display: inline-flex !important; }
 .nav.is-merged .lang { display: none !important; }
-.nav.is-merged .nav-links { display: none !important; }
+.nav.is-merged .nav-links {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    max-width: 0;
+    flex-basis: 0;
+}
+.nav:not(.is-merged) .nav-links {
+    opacity: 1;
+    transform: translateY(0);
+    max-width: 720px;
+}
 .nav:not(.is-merged) .post-icon,
 .nav:not(.is-merged) .user-toggle { display: none !important; }
 .icon-circle:hover { transform: translateY(-1px); border-color: rgba(12,164,246,0.35); }
@@ -291,7 +318,7 @@ button { font-family: inherit; cursor: pointer; }
     transform: translateY(-6px);
     pointer-events: none;
     transition: opacity 160ms ease, transform 160ms ease;
-    z-index: 220;
+    z-index: 99999;
 }
 .user-menu.show {
     display: grid;
@@ -415,25 +442,33 @@ button { font-family: inherit; cursor: pointer; }
     gap: 0;
     background: #ffffff;
     border: 1px solid #dbe5f3;
-    border-radius: 16px;
-    padding: 4px 8px 4px 10px;
-    box-shadow: 0 12px 24px rgba(12, 77, 141, 0.10);
-    min-height: 42px;
+    border-radius: 14px;
+    padding: 3px 8px 3px 9px;
+    box-shadow: 0 10px 18px rgba(12, 77, 141, 0.10);
+    min-height: 38px;
 }
 .nav-search-compact .input-chip,
 .nav-search-compact .date-pill {
-    height: 30px;
+    height: 28px;
 }
 .nav-search-compact .date-pill {
     border: none;
     background: transparent;
-    padding: 0 10px;
-    min-width: 58px;
+    padding: 0 8px;
+    min-width: 52px;
     border-left: 1px solid rgba(15,31,51,0.10);
     border-radius: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+.nav-search-compact .input-chip {
+    padding: 0 10px 0 34px;
+    font-size: 13px;
+}
+.nav-search-compact .input-chip .icon {
+    left: 12px;
+    font-size: 14px;
 }
 .nav-search-compact .date-pill .icon {
     position: static;
@@ -446,11 +481,11 @@ button { font-family: inherit; cursor: pointer; }
     background: transparent;
     border: none;
     border-radius: 0;
-    padding: 0 10px 0 26px;
+    padding: 0 10px 0 32px;
     color: var(--ink);
     font-weight: 600;
-    font-size: 14px;
-    height: 30px;
+    font-size: 13px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
 }
@@ -475,19 +510,28 @@ button { font-family: inherit; cursor: pointer; }
     top: 50%;
     transform: translateY(-50%);
     opacity: 0.7;
-    font-size: 16px;
+    font-size: 14px;
 }
 .ghost-btn {
     border: none;
     background: linear-gradient(120deg, var(--primary), var(--primary-2));
     color: #fff;
-    border-radius: 50%;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     font-weight: 500; /* Inter Medium for buttons */
     letter-spacing: 0.01em;
-    min-height: 42px;
-    width: 42px;
-    box-shadow: 0 12px 26px rgba(12,164,246,0.26);
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+    box-shadow: 0 9px 18px rgba(12,164,246,0.20);
+}
+.ghost-btn.icon-only {
+    border-radius: 50%;
+    min-width: 38px;
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    flex: 0 0 38px;
 }
 
 /* Hero */
@@ -506,7 +550,7 @@ button { font-family: inherit; cursor: pointer; }
     linear-gradient(180deg, #e7f7ff 0%, #f4fffb 55%, #ffffff 100%);
 }
 .scroll-test {
-    min-height: 1400px;
+    min-height: 800px;
     background: linear-gradient(180deg, rgba(12,164,246,0.04), rgba(17,198,160,0.03));
     display: flex;
     align-items: flex-start;
@@ -590,8 +634,8 @@ h2, h3, h4 {
 .search-grid {
     display: grid;
     grid-template-areas: "from swap to date search";
-    grid-template-columns: minmax(0, 1.2fr) 72px minmax(0, 1.2fr) minmax(0, 1fr) 140px;
-    gap: clamp(10px, 1vw, 14px);
+    grid-template-columns: minmax(0, 1.05fr) 62px minmax(0, 1.05fr) minmax(0, 0.85fr) 126px;
+    gap: clamp(8px, 0.7vw, 12px);
     align-items: stretch;
 }
 .search-grid .search-pill:first-of-type { grid-area: from; }
@@ -604,7 +648,7 @@ h2, h3, h4 {
     align-items: center;
     justify-content: center;
     height: 100%;
-    min-width: 72px;
+    min-width: 62px;
     border-radius: 16px;
     background: #f5f9ff;
     border: 1px solid rgba(15,31,51,0.12);
@@ -622,7 +666,7 @@ h2, h3, h4 {
     background: #f6fbff;
     border: 1px solid rgba(15,31,51,0.12);
     border-radius: 16px;
-    padding: 16px 16px 16px 46px;
+    padding: 14px 14px 14px 44px;
     color: var(--ink);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
 }
@@ -656,24 +700,26 @@ h2, h3, h4 {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     font-weight: 700;
     letter-spacing: 0.01em;
-    box-shadow: 0 16px 36px rgba(12,164,246,0.30);
+    box-shadow: 0 14px 30px rgba(12,164,246,0.28);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    font-size: 16px;
-    padding: 0 24px;
+    font-size: 15px;
+    padding: 0 18px;
 }
 .date-pill {
     position: relative;
     background: #f6fbff;
     border: 1px solid rgba(15,31,51,0.12);
     border-radius: 16px;
-    padding: 16px 16px 16px 48px;
+    padding: 12px 12px 12px 42px;
     color: var(--ink);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
     cursor: pointer;
     text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
 }
 .date-pill .icon {
     position: absolute;
@@ -684,7 +730,7 @@ h2, h3, h4 {
     color: #7a8ca6;
 }
 .date-pill .value {
-    font-size: 17px;
+    font-size: 15.5px;
     font-weight: 700;
     color: #56657a;
 }
@@ -702,16 +748,17 @@ h2, h3, h4 {
     opacity: 0.8;
 }
 .calendar {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
+    position: fixed;
+    top: -9999px; /* off-canvas until positioned by JS */
+    left: -9999px;
     background: #ffffff;
     border: 1px solid rgba(15,31,51,0.12);
     border-radius: 18px;
     box-shadow: 0 24px 60px rgba(15,31,51,0.18);
     padding: 16px;
-    width: 320px;
-    z-index: 15;
+    width: min(360px, calc(100vw - 28px));
+    max-width: 360px;
+    z-index: 100000;
     animation: pop 160ms ease;
 }
 .calendar.hidden { display: none; }
@@ -896,26 +943,60 @@ h2, h3, h4 {
     .hero { padding: 72px 5vw 90px; }
     h1 { font-size: clamp(38px, 4.2vw, 54px); }
     .subline { font-size: 15px; }
-    .hero-search { width: min(640px, 94vw); padding: 10px; }
-    .search-grid {
-        grid-template-areas: "from to date search";
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px 90px;
-        gap: 8px;
-        align-items: stretch;
+    .hero-search {
+        transform: scale(0.8);
+        padding: 9px 10px;
+        border-radius: 18px;
+        box-shadow: 0 14px 40px rgba(15,31,51,0.10);
     }
-    .search-grid > * { min-width: 0; }
+    .search-grid {
+        grid-template-areas: "from swap to date search";
+        /* shrink From/To further on tablet to prioritize date + CTA */
+        grid-template-columns: minmax(0, 0.9fr) 54px minmax(0, 0.9fr) minmax(0, 1fr) 120px;
+        gap: 7px;
+        align-items: center;
+    }
+    .search-grid > * {
+        min-width: 0;
+        min-height: 44px;
+    }
     .search-pill,
-    .date-pill { padding: 10px 12px 10px 38px; border-radius: 10px; }
+    .date-pill {
+        padding: 11px 11px 11px 38px;
+        border-radius: 13px;
+        background: #f3f8ff;
+        border: 1px solid #d9e7f7;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
     .search-pill input { font-size: 13px; }
-    .date-pill .value { font-size: 12px; white-space: nowrap; }
+    .date-pill .value { font-size: 12.5px; font-weight: 700; color: #5a6b81; white-space: nowrap; }
     .search-pill .icon,
-    .date-pill .icon { left: 10px; font-size: 14px; }
-    .search-btn { min-height: 38px; border-radius: 10px; font-size: 12px; }
+    .date-pill .icon { left: 14px; font-size: 15px; }
+    .swap {
+        min-width: 54px;
+        height: 44px;
+        border-radius: 13px;
+        background: #f8fbff;
+        border: 1px solid #d9e7f7;
+        box-shadow: 0 7px 16px rgba(12,164,246,0.11);
+        color: #1f9ef5;
+        font-size: 15px;
+    }
+    .swap i { transform: rotate(0deg); }
+    .search-btn {
+        min-height: 44px;
+        border-radius: 14px;
+        font-size: 12.5px;
+        padding: 0 14px;
+        box-shadow: 0 10px 22px rgba(12,164,246,0.20);
+    }
     .compact-search { grid-template-columns: repeat(2, 1fr); }
     .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-    :root { --nav-height: 70px; }
+    :root { --nav-height: 84px; }
+    .nav-shell { padding: 0 14px; }
+    .nav-bar { gap: 10px; }
     .nav-menu { display: none; }
     .nav-links { display: none; }
     .nav-search { display: none; }
@@ -935,14 +1016,7 @@ h2, h3, h4 {
     .compact-search { grid-template-columns: 1fr; }
     .mobile-drawer { display: none; }
     .nav.mobile-open .mobile-drawer { display: block; }
-    .calendar {
-        width: 100%;
-        max-width: none;
-        left: 0;
-        right: 0;
-        top: calc(100% + 6px);
-    }
-    .hero { padding: 36px 5vw 64px; gap: 14px; }
+    .hero { padding: 32px 5vw 54px; gap: 12px; }
     .hero-arch { height: 30px; inset: 10px 6% auto 6%; }
     h1 { font-size: 34px; margin-bottom: 14px; }
     .subline { font-size: 14px; margin: 18px 0 18px; order: 5; }
@@ -951,20 +1025,20 @@ h2, h3, h4 {
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
     }
     .search-grid .search-pill,
     .search-grid .date-pill {
         width: 100%;
         background: #f3f8ff;
         border: 1px solid rgba(15,31,51,0.12);
-        border-radius: 16px;
-        padding: 14px 16px 14px 50px;
+        border-radius: 14px;
+        padding: 12px 14px 12px 46px;
     }
-    .search-grid .search-pill input { font-size: 17px; }
-    .search-grid .date-pill { padding: 14px 16px 14px 50px; }
-    .search-grid .date-pill .value { font-size: 17px; font-weight: 700; }
-    .search-grid .search-btn { width: 100%; height: 58px; border-radius: 16px; font-size: 16px; }
+    .search-grid .search-pill input { font-size: 15px; font-weight: 600; }
+    .search-grid .date-pill { padding: 12px 14px 12px 46px; }
+    .search-grid .date-pill .value { font-size: 15px; font-weight: 600; }
+    .search-grid .search-btn { width: 100%; height: 52px; border-radius: 14px; font-size: 15px; }
     .search-grid .swap {
         position: absolute;
         right: 12px;
@@ -1005,12 +1079,38 @@ h2, h3, h4 {
 @media (min-width: 1024px) {
     .hero-content { max-width: 1200px; }
     h1 { white-space: nowrap; }
-    .hero-search { width: min(1100px, 96vw); padding: 18px; }
+    .hero-search { width: min(980px, 94vw); padding: 14px; border-radius: 22px; }
     .search-grid {
-        grid-template-columns: minmax(0, 1.3fr) 74px minmax(0, 1.3fr) minmax(0, 1.1fr) 160px;
-        gap: 10px;
+        grid-template-columns: minmax(0, 1.15fr) 64px minmax(0, 1.15fr) minmax(0, 1fr) 138px;
+        gap: 8px;
     }
-    .search-grid > * { min-width: 0; }
-    .search-btn { min-height: 52px; }
-    .date-pill .value { white-space: nowrap; }
+    .search-grid > * { min-width: 0; min-height: 48px; }
+    .search-pill,
+    .date-pill { padding: 12px 12px 12px 42px; border-radius: 14px; }
+    .search-pill input { font-size: 15px; }
+    .date-pill .value { font-size: 14px; }
+    .search-pill .icon,
+    .date-pill .icon { left: 16px; font-size: 16px; }
+    .swap { min-width: 64px; height: 48px; border-radius: 14px; font-size: 16px; }
+    .search-btn { min-height: 48px; border-radius: 16px; font-size: 14px; padding: 0 16px; }
+.date-pill .value { white-space: nowrap; }
+}
+@media (max-width: 1280px) and (min-width: 1025px) {
+    .hero-search { width: min(760px, 94vw); padding: 12px; border-radius: 20px; }
+    .search-grid {
+        grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) minmax(0, 0.85fr) 118px;
+        gap: 7px;
+    }
+    .search-grid > * { min-height: 46px; }
+    .swap { min-width: 56px; height: 46px; font-size: 15px; border-radius: 13px; }
+    .search-btn { padding: 0 14px; font-size: 13.5px; border-radius: 15px; min-height: 46px; }
+    .date-pill { padding: 11px 11px 11px 38px; border-radius: 13px; }
+    .search-pill { padding: 11px 11px 11px 38px; border-radius: 13px; }
+    .search-pill input { font-size: 14px; }
+    .date-pill .value { font-size: 13.5px; }
+    .pill.auth {
+        padding: 12px 22px;
+        font-size: 15.5px;
+        border-radius: 16px;
+    }
 }
