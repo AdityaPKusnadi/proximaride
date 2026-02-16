@@ -333,6 +333,13 @@ button { font-family: inherit; cursor: pointer; }
     box-shadow: 0 10px 24px rgba(12, 164, 246, 0.26);
 }
 .pill.primary:hover { background: var(--primary); }
+.nav-actions .pill.secondary {
+    background: var(--primary);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(12, 164, 246, 0.26);
+}
+.nav-actions .pill.secondary:hover { background: var(--primary); }
 .pill.secondary {
     background: transparent;
 }
