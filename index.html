@@ -64,10 +64,10 @@
                   <i class="bi bi-x"></i>
                 </span>
               </button>
-              <button type="submit" class="ghost-btn icon-only" aria-label="Search">
-                <i class="bi bi-search"></i>
-              </button>
             </form>
+            <button type="submit" form="nav-search" class="ghost-btn icon-only compact-search-btn" aria-label="Search">
+              <i class="bi bi-search"></i>
+            </button>
           </div>
         </nav>
         <div class="nav-actions">
@@ -192,6 +192,8 @@
     const hero = document.getElementById('hero');
     const heroSearch = document.querySelector('.hero-search');
     const navSearch = document.querySelector('.nav-search-compact');
+    const heroSearchForm = document.getElementById('hero-search');
+    const navSearchForm = document.getElementById('nav-search');
     const menuToggle = document.getElementById('menu-toggle');
     const mobileDrawer = document.getElementById('mobile-drawer');
     const userToggle = document.getElementById('user-toggle');
@@ -229,27 +231,25 @@
       document.body.appendChild(calendarEl);
     }
 
-    // Floating hero search (desktop + tablet)
+    // Merge hero search into nav (desktop)
     let heroSearchStart = 0;
     let heroSearchHeight = 0;
     let floatingSearch = false;
     let heroSearchPlaceholder = null;
     let returnTimer = null;
+    let navMerged = false;
 
     function measureHeroSearch() {
       if (!heroSearch) return;
-      const wasFloating = floatingSearch;
-      setFloatingSearch(false);
       heroSearchStart = heroSearch.getBoundingClientRect().top + window.scrollY;
       heroSearchHeight = heroSearch.offsetHeight || 0;
-      if (wasFloating) setFloatingSearch(true);
     }
 
+    // Legacy float toggler kept for compatibility with other animations
     function setFloatingSearch(shouldFloat) {
       if (!heroSearch) return;
       if (shouldFloat === floatingSearch) return;
       floatingSearch = shouldFloat;
-
       if (shouldFloat) {
         if (returnTimer) {
           clearTimeout(returnTimer);
@@ -278,33 +278,48 @@
       }
     }
 
-    function updateFloatingSearch() {
-      if (!heroSearch) return;
+    function syncSearchValues(fromForm, toForm) {
+      if (!fromForm || !toForm) return;
+      const fromInputs = fromForm.querySelectorAll('input[type=\"text\"]');
+      const toInputs = toForm.querySelectorAll('input[type=\"text\"]');
+      toInputs.forEach((input, idx) => {
+        if (fromInputs[idx]) input.value = fromInputs[idx].value;
+      });
+    }
+
+    function setNavMerged(shouldMerge) {
+      if (navMerged === shouldMerge) return;
+      navMerged = shouldMerge;
+      nav.classList.toggle('is-merged', shouldMerge);
+      if (navSearch) navSearch.setAttribute('aria-hidden', String(!shouldMerge));
+      if (hero) hero.classList.toggle('search-in-nav', shouldMerge);
+      // ensure legacy floating state is off when merged
+      if (shouldMerge) setFloatingSearch(false);
+      syncSearchValues(shouldMerge ? heroSearchForm : navSearchForm, shouldMerge ? navSearchForm : heroSearchForm);
+    }
+
+    function updateNavMerge() {
+      if (!heroSearch || !nav) return;
       const isDesktop = window.innerWidth > 720;
       if (!isDesktop) {
-        setFloatingSearch(false);
+        setNavMerged(false);
         return;
       }
       const heroTop = hero ? (hero.getBoundingClientRect().top + window.scrollY) : 0;
       const heroHeight = hero ? (hero.offsetHeight || 1) : 1;
       const navHeight = nav ? (nav.offsetHeight || 0) : 0;
-      // Mulai float saat melewati 50% tinggi hero (dikurangi tinggi nav supaya pas)
-      const triggerPoint = heroTop + (heroHeight * 0.5) - navHeight;
-      const shouldFloat = window.scrollY >= triggerPoint;
-      setFloatingSearch(shouldFloat);
+      const triggerPoint = heroTop + (heroHeight * 0.45) - navHeight;
+      const shouldMerge = window.scrollY >= triggerPoint;
+      setNavMerged(shouldMerge);
     }
 
     function toggleCondensed() {
       const stuck = window.scrollY > 6;
       nav.classList.toggle('is-stuck', stuck);
-      // keep nav unmerged so search stays in hero
-      hero.classList.remove('is-merging');
-      if (navSearch) navSearch.setAttribute('aria-hidden', 'true');
-      // If nav search compact is hidden while its calendar is open, close it.
-      const navHidden = true;
+      updateNavMerge();
+      // close calendar if its trigger just got hidden
+      const navHidden = !navMerged;
       if (activeTrigger === datePillNav && navHidden) hideCalendar();
-
-      updateFloatingSearch();
     }
 
     window.addEventListener('scroll', toggleCondensed);
@@ -410,7 +425,7 @@
 
     function updateDisplayedDate(date) {
       const labelHero = date ? formatDisplay(date) : 'Date (Optional)';
-      const labelNav = date ? date.toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' }) : 'Date (Optional)';
+      const labelNav = date ? date.toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' }) : 'Date (Optional)';
       const hasDate = Boolean(date);
       if (dateValue) dateValue.textContent = labelHero;
       if (dateValueNav) dateValueNav.textContent = labelNav;
