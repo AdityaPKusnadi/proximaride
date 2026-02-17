@@ -493,6 +493,7 @@ button { font-family: inherit; cursor: pointer; }
     border: 1px solid rgba(15,31,51,0.12);
     background: #fff;
     box-shadow: 0 6px 12px rgba(15,31,51,0.12);
+    display: inline-flex;
 }
 .nav-search-compact .date-pill.compact.has-value .clear-chip { display: inline-flex; }
 .input-chip {
@@ -843,7 +844,7 @@ h2, h3, h4 {
     border: 1px solid rgba(15,31,51,0.14);
     background: #ffffff;
     color: #60708c;
-    display: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 6px 14px rgba(15,31,51,0.10);
