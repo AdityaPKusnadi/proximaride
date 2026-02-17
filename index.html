@@ -285,9 +285,11 @@
         setFloatingSearch(false);
         return;
       }
-      const navBottom = nav.getBoundingClientRect().bottom + 8; // small gap
-      const halfHeight = heroSearchHeight * 0.5;
-      const triggerPoint = (heroSearchStart + halfHeight) - navBottom;
+      const heroTop = hero ? (hero.getBoundingClientRect().top + window.scrollY) : 0;
+      const heroHeight = hero ? (hero.offsetHeight || 1) : 1;
+      const navHeight = nav ? (nav.offsetHeight || 0) : 0;
+      // Mulai float saat melewati 50% tinggi hero (dikurangi tinggi nav supaya pas)
+      const triggerPoint = heroTop + (heroHeight * 0.5) - navHeight;
       const shouldFloat = window.scrollY >= triggerPoint;
       setFloatingSearch(shouldFloat);
     }
@@ -296,7 +298,6 @@
       const stuck = window.scrollY > 6;
       nav.classList.toggle('is-stuck', stuck);
       // keep nav unmerged so search stays in hero
-      nav.classList.remove('is-merged', 'is-scrolled');
       hero.classList.remove('is-merging');
       if (navSearch) navSearch.setAttribute('aria-hidden', 'true');
       // If nav search compact is hidden while its calendar is open, close it.
