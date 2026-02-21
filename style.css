@@ -15,6 +15,8 @@
     --radius: 18px;
     --nav-height: 84px;
     --merge-progress: 0;
+    --floating-offset: 10px;
+    --floating-scale: 1;
 }
 * { box-sizing: border-box; }
 body {
@@ -160,7 +162,9 @@ button { font-family: inherit; cursor: pointer; }
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
-    transition: none;
+    opacity: 1;
+    transform: none;
+    transition: opacity 240ms ease;
 }
 .nav-links a {
     padding: 10px 8px;
@@ -198,17 +202,16 @@ button { font-family: inherit; cursor: pointer; }
     justify-content: center;
     flex: 0 0 auto;
     width: var(--compact-width);
-    max-width: var(--compact-width);
+    max-width: calc(var(--compact-width) * var(--merge-progress));
     min-width: 0;
-    transition: opacity 900ms cubic-bezier(0.15, 0.9, 0.25, 1), transform 900ms cubic-bezier(0.15, 0.9, 0.25, 1);
+    transition: opacity 220ms ease, transform 280ms cubic-bezier(0.17, 0.85, 0.30, 1), max-width 320ms cubic-bezier(0.2, 0.7, 0.2, 1), flex-basis 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
     margin: 0 auto;
     gap: 10px;
     justify-self: center;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(14px);
-    max-width: 0;
-    flex-basis: 0;
+    visibility: visible;
+    opacity: var(--merge-progress);
+    transform: translateY(calc((1 - var(--merge-progress)) * 14px));
+    flex-basis: calc(var(--compact-width) * var(--merge-progress));
     overflow: hidden;
     pointer-events: none;
 }
@@ -242,10 +245,21 @@ button { font-family: inherit; cursor: pointer; }
 }
 .post-icon,
 .user-toggle {
-    display: none;
+    display: inline-flex;
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 900ms cubic-bezier(0.15, 0.9, 0.25, 1), transform 900ms cubic-bezier(0.15, 0.9, 0.25, 1);
+    transform: scale(0.72);
+    transform-origin: center;
+    pointer-events: none;
+    overflow: hidden;
+    transition:
+      opacity 300ms ease,
+      transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      width 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      height 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      padding 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      margin 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 260ms ease,
+      box-shadow 260ms ease;
 }
 .auth { display: inline-flex; }
 .pill.auth {
@@ -255,7 +269,20 @@ button { font-family: inherit; cursor: pointer; }
 }
 .nav-actions .pill.auth {
     min-width: 118px;
+    max-width: 140px;
     justify-content: center;
+    overflow: hidden;
+    white-space: nowrap;
+    transform-origin: center;
+    transition:
+      opacity 300ms ease,
+      transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      max-width 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      min-width 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      padding 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      margin 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 260ms ease,
+      box-shadow 260ms ease;
 }
 @media (max-width: 1280px) and (min-width: 1025px) {
     .pill.auth {
@@ -264,49 +291,87 @@ button { font-family: inherit; cursor: pointer; }
         border-radius: 16px;
     }
 }
-.nav.is-merged .auth { display: none !important; }
+.nav.is-merged .auth {
+    opacity: 0;
+    transform: scale(0.72);
+    max-width: 0;
+    min-width: 0 !important;
+    padding-left: 0;
+    padding-right: 0;
+    margin: 0;
+    border-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+}
 .nav.is-merged .post-icon,
 .nav.is-merged .user-toggle {
-    display: inline-flex !important;
     opacity: 1;
-    transform: translateY(0);
-    animation: navSearchIn 900ms cubic-bezier(0.15, 0.9, 0.25, 1);
+    transform: scale(1);
+    pointer-events: auto;
+    transition-delay: 120ms;
+}
+.nav.is-merged .post-icon {
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    border-width: 1px;
+}
+.nav.is-merged .user-toggle {
+    width: 74px;
+    margin: 0;
+    padding: 6px 12px 6px 6px;
+    gap: 8px;
+    border-color: rgba(15,31,51,0.12);
+    box-shadow: 0 12px 28px rgba(15,31,51,0.08);
 }
 .nav.is-merged .lang { display: none !important; }
 .nav.is-merged .nav-links {
-    opacity: 0;
     pointer-events: none;
-    max-width: 0;
-    flex-basis: 0;
-    transform: none;
+    opacity: 0;
 }
 .nav:not(.is-merged) .nav-links {
+    pointer-events: auto;
     opacity: 1;
-    transform: translateY(0);
-    max-width: 720px;
 }
 .nav.is-merged .nav-search-compact {
-    display: inline-flex !important;
-    visibility: visible;
-    opacity: 1;
-    transform: translateY(0);
-    max-width: var(--compact-width);
-    flex-basis: var(--compact-width);
-    overflow: visible;
-    pointer-events: auto;
-    animation: navSearchIn 540ms cubic-bezier(0.17, 0.85, 0.30, 1);
+    display: none !important;
+    visibility: hidden;
+    overflow: hidden;
+    pointer-events: none;
     justify-self: center;
 }
 .nav:not(.is-merged) .nav-search-compact {
-    opacity: 0;
-    transform: translateY(14px);
-    max-width: 0;
-    flex-basis: 0;
+    display: none !important;
     pointer-events: none;
     visibility: hidden;
 }
+.nav:not(.is-merged) .auth {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
 .nav:not(.is-merged) .post-icon,
-.nav:not(.is-merged) .user-toggle { display: none !important; }
+.nav:not(.is-merged) .user-toggle {
+    opacity: 0;
+    transform: scale(0.72);
+    pointer-events: none;
+    transition-delay: 0ms;
+}
+.nav:not(.is-merged) .post-icon {
+    width: 0;
+    height: 0;
+    margin: 0;
+    border-width: 0;
+    box-shadow: none;
+}
+.nav:not(.is-merged) .user-toggle {
+    width: 0;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+    border-color: transparent;
+    box-shadow: none;
+}
 .icon-circle:hover { transform: translateY(-1px); border-color: rgba(12,164,246,0.35); }
 .icon-only {
     width: 100%;
@@ -339,10 +404,22 @@ button { font-family: inherit; cursor: pointer; }
     justify-content: center;
     color: #1f9ef5;
     font-size: 18px;
+    transition: opacity 280ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .user-toggle .caret {
     color: #6c7a8f;
     font-size: 16px;
+    transition: opacity 280ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav:not(.is-merged) .user-toggle .avatar-circle,
+.nav:not(.is-merged) .user-toggle .caret {
+    opacity: 0;
+    transform: scale(0.75);
+}
+.nav.is-merged .user-toggle .avatar-circle,
+.nav.is-merged .user-toggle .caret {
+    opacity: 1;
+    transform: scale(1);
 }
 .user-menu {
     position: absolute;
@@ -731,37 +808,33 @@ h2, h3, h4 {
     align-self: center;
     overflow: visible;
     position: relative;
+    opacity: calc(1 - var(--merge-progress));
+    transform: translateY(calc(-14px * var(--merge-progress))) scale(calc(1 - 0.04 * var(--merge-progress)));
     transition:
-      transform 900ms cubic-bezier(0.21, 0.72, 0.25, 1),
+      transform 520ms cubic-bezier(0.21, 0.72, 0.25, 1),
       width 900ms cubic-bezier(0.21, 0.72, 0.25, 1),
       padding 680ms ease,
       border-radius 680ms ease,
       box-shadow 680ms ease,
-      opacity 520ms ease;
+      opacity 420ms ease;
     will-change: transform, width;
 }
-.hero.search-in-nav .hero-search {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.98);
-    pointer-events: none;
-    visibility: hidden;
-}
+.hero.search-in-nav .hero-search,
 .hero:not(.search-in-nav) .hero-search {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    pointer-events: auto;
     visibility: visible;
 }
 .hero-search.is-floating {
     position: fixed;
-    top: calc(var(--nav-height) + 8px);
+    top: calc(var(--nav-height) - var(--floating-offset));
     left: 50%;
-    transform: translateX(-50%) scale(0.85);
+    transform: translateX(-50%) scale(var(--floating-scale));
     transform-origin: center top;
     width: clamp(620px, 88vw, 880px);
     max-width: 920px;
-    z-index: 90;
+    z-index: 130;
     box-shadow: 0 16px 40px rgba(15,31,51,0.16);
-    animation: shrinkFloat 900ms cubic-bezier(0.21, 0.72, 0.25, 1);
+    transition: top 110ms linear, transform 110ms linear, box-shadow 180ms ease;
 }
 .hero-search.is-returning {
     animation: growHome 900ms cubic-bezier(0.21, 0.72, 0.25, 1);
@@ -810,10 +883,6 @@ h2, h3, h4 {
 .hero-search.is-floating .date-pill .icon { left: 13px; font-size: 14.5px; }
 .hero-search-placeholder {
     width: 100%;
-}
-.hero.is-merging .hero-search {
-    opacity: calc(1 - 0.6 * var(--merge-progress));
-    transition: opacity 160ms ease;
 }
 .search-grid {
     display: grid;
@@ -1160,7 +1229,12 @@ h2, h3, h4 {
     .nav-shell { padding: 0 12px; }
     .nav-bar { gap: 6px; }
     .nav-menu { gap: 6px; }
-    .nav-links { justify-self: center; }
+    .nav-links {
+        justify-self: center;
+        font-size: 13.5px;
+        gap: 12px;
+    }
+    .nav-links a { padding: 8px 6px; }
     .nav-search {
         width: 100%;
         max-width: none;
@@ -1247,17 +1321,19 @@ h2, h3, h4 {
         max-width: 900px;
         padding: 10px;
         border-radius: 16px;
-        transform: scale(0.85) !important;
         transform-origin: center top;
+    }
+    .hero-search:not(.is-floating) {
+        transform: scale(0.82) !important;
     }
     .hero-search.is-floating {
         position: fixed;
-        top: calc(var(--nav-height) + 8px);
+        top: calc(var(--nav-height) - var(--floating-offset));
         left: 50%;
-        transform: translateX(calc(-50% + 20px)) scale(0.76);
+        transform: translateX(calc(-50% - 18px)) scale(calc(var(--floating-scale) * 0.82));
         transform-origin: center top;
         margin: 0 auto;
-        z-index: 90;
+        z-index: 130;
     }
     .search-grid {
         grid-template-areas: "from swap to date search";
@@ -1285,8 +1361,8 @@ h2, h3, h4 {
     .date-pill .icon { left: 14px; font-size: 14.5px; }
 }
 
-/* Split-screen / small landscape laptops (901px–1100px) – slightly tighter search bar */
-@media (max-width: 1100px) and (min-width: 901px) {
+/* Split-screen / small landscape laptops (1025px–1100px) – slightly tighter search bar */
+@media (max-width: 1100px) and (min-width: 1025px) {
     .hero-search,
     .hero-search.is-floating {
         width: clamp(700px, 92vw, 940px);
@@ -1296,12 +1372,12 @@ h2, h3, h4 {
     }
     .hero-search.is-floating {
         position: fixed;
-        top: calc(var(--nav-height) + 8px);
+        top: calc(var(--nav-height) - var(--floating-offset));
         left: 50%;
-        transform: translateX(calc(-50% - 3px));
+        transform: translateX(-50%) scale(var(--floating-scale));
         transform-origin: center top;
         margin: 0 auto;
-        z-index: 90;
+        z-index: 130;
     }
     .search-grid {
         grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr) minmax(0, 0.9fr) 118px;
@@ -1339,12 +1415,47 @@ h2, h3, h4 {
         pointer-events: auto;
         animation: none;
     }
+    .nav-actions .post-icon {
+        width: 46px;
+        height: 46px;
+        border-width: 1px;
+        box-shadow: 0 10px 24px rgba(15,31,51,0.10);
+    }
+    .nav-actions .user-toggle {
+        width: 74px;
+        padding: 6px 12px 6px 6px;
+        gap: 8px;
+        border-color: rgba(15,31,51,0.12);
+        box-shadow: 0 12px 28px rgba(15,31,51,0.08);
+    }
+    .nav-actions .user-toggle .avatar-circle,
+    .nav-actions .user-toggle .caret {
+        opacity: 1;
+        transform: scale(1);
+    }
     .nav:not(.is-merged) .post-icon,
     .nav:not(.is-merged) .user-toggle {
         display: inline-flex !important;
         opacity: 1;
         transform: translateY(0);
         pointer-events: auto;
+    }
+    .nav:not(.is-merged) .post-icon {
+        width: 46px;
+        height: 46px;
+        border-width: 1px;
+    }
+    .nav:not(.is-merged) .user-toggle {
+        width: 74px;
+        padding: 6px 12px 6px 6px;
+        gap: 8px;
+        border-color: rgba(15,31,51,0.12);
+        box-shadow: 0 12px 28px rgba(15,31,51,0.08);
+    }
+    .nav:not(.is-merged) .user-toggle .avatar-circle,
+    .nav:not(.is-merged) .user-toggle .caret {
+        opacity: 1;
+        transform: scale(1);
     }
     .user-menu .pill { display: block !important; width: 100%; }
     .brand img { height: 54px; }

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Cache-bust version to avoid stale CSS -->
-  <link rel="stylesheet" href="style.css?v=202602180208">
+  <link rel="stylesheet" href="style.css?v=202602210910">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute; width:0; height:0; overflow:hidden;">
@@ -238,11 +238,28 @@
     let heroSearchPlaceholder = null;
     let returnTimer = null;
     let navMerged = false;
+    const FLOAT_OFFSET_START = 10;
+    const FLOAT_OFFSET_END = 70;
+    const FLOAT_OFFSET_END_TABLET = 65.0;
+    const FLOAT_SCALE_START = 1;
+    const FLOAT_SCALE_END = 0.78;
 
     function measureHeroSearch() {
       if (!heroSearch) return;
       heroSearchStart = heroSearch.getBoundingClientRect().top + window.scrollY;
       heroSearchHeight = heroSearch.offsetHeight || 0;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function setFloatingOffset(valuePx) {
+      document.documentElement.style.setProperty('--floating-offset', `${valuePx.toFixed(1)}px`);
+    }
+
+    function setFloatingScale(value) {
+      document.documentElement.style.setProperty('--floating-scale', value.toFixed(3));
     }
 
     // Legacy float toggler kept for compatibility with other animations
@@ -262,7 +279,10 @@
         }
         heroSearchPlaceholder.style.height = heroSearch.offsetHeight + 'px';
         heroSearchPlaceholder.style.marginBottom = getComputedStyle(heroSearch).marginBottom;
-        heroSearch.parentNode.insertBefore(heroSearchPlaceholder, heroSearch);
+        if (heroSearch.parentNode !== document.body) {
+          heroSearch.parentNode.insertBefore(heroSearchPlaceholder, heroSearch);
+          document.body.appendChild(heroSearch);
+        }
         heroSearch.classList.add('is-floating');
       } else {
         heroSearch.classList.remove('is-floating');
@@ -273,6 +293,7 @@
           returnTimer = null;
         }, 320);
         if (heroSearchPlaceholder && heroSearchPlaceholder.parentNode) {
+          heroSearchPlaceholder.parentNode.insertBefore(heroSearch, heroSearchPlaceholder);
           heroSearchPlaceholder.parentNode.removeChild(heroSearchPlaceholder);
         }
       }
@@ -291,26 +312,39 @@
       if (navMerged === shouldMerge) return;
       navMerged = shouldMerge;
       nav.classList.toggle('is-merged', shouldMerge);
-      if (navSearch) navSearch.setAttribute('aria-hidden', String(!shouldMerge));
-      if (hero) hero.classList.toggle('search-in-nav', shouldMerge);
-      // ensure legacy floating state is off when merged
-      if (shouldMerge) setFloatingSearch(false);
-      syncSearchValues(shouldMerge ? heroSearchForm : navSearchForm, shouldMerge ? navSearchForm : heroSearchForm);
+      if (navSearch) navSearch.setAttribute('aria-hidden', 'true');
     }
 
     function updateNavMerge() {
       if (!heroSearch || !nav) return;
       const isDesktop = window.innerWidth > 720;
       if (!isDesktop) {
+        setFloatingSearch(false);
+        setFloatingOffset(FLOAT_OFFSET_START);
+        setFloatingScale(FLOAT_SCALE_START);
         setNavMerged(false);
         return;
       }
-      const heroTop = hero ? (hero.getBoundingClientRect().top + window.scrollY) : 0;
-      const heroHeight = hero ? (hero.offsetHeight || 1) : 1;
+      if (!floatingSearch) measureHeroSearch();
       const navHeight = nav ? (nav.offsetHeight || 0) : 0;
-      const triggerPoint = heroTop + (heroHeight * 0.45) - navHeight;
-      const shouldMerge = window.scrollY >= triggerPoint;
-      setNavMerged(shouldMerge);
+      const touchPoint = Math.max(0, heroSearchStart - navHeight);
+      const hysteresis = Math.max(28, heroSearchHeight * 0.18);
+      const enterPoint = touchPoint;
+      const exitPoint = touchPoint - hysteresis;
+      const floatDistance = Math.max(120, heroSearchHeight * 1.3);
+      const offsetEnd = window.innerWidth <= 1024 ? FLOAT_OFFSET_END_TABLET : FLOAT_OFFSET_END;
+      let shouldFloat = floatingSearch;
+      if (window.scrollY >= enterPoint) shouldFloat = true;
+      else if (window.scrollY <= exitPoint) shouldFloat = false;
+
+      const offsetProgress = clamp((window.scrollY - enterPoint) / floatDistance, 0, 1);
+      const floatingOffset = FLOAT_OFFSET_START + ((offsetEnd - FLOAT_OFFSET_START) * offsetProgress);
+      const floatingScale = FLOAT_SCALE_START + ((FLOAT_SCALE_END - FLOAT_SCALE_START) * offsetProgress);
+      setFloatingOffset(floatingOffset);
+      setFloatingScale(floatingScale);
+
+      setFloatingSearch(shouldFloat);
+      setNavMerged(shouldFloat);
     }
 
     function toggleCondensed() {
