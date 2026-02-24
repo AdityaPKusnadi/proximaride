@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Cache-bust version to avoid stale CSS -->
-  <link rel="stylesheet" href="style.css?v=202602210910">
+  <link rel="stylesheet" href="style.css?v=202602240310">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute; width:0; height:0; overflow:hidden;">
@@ -154,8 +154,10 @@
                 <img src="https://proximaride.com/home_page_icons/1737121052-icon%202.png" alt="">
               </span>
             </div>
-            <h3>Proxima Pink</h3>
-            <p>Safe, women-focused rides designed for extra comfort and trust.</p>
+            <div class="ride-card-body">
+              <h3>Proxima Pink</h3>
+              <p>Safe, women-focused rides designed for extra comfort and trust.</p>
+            </div>
           </a>
           <a class="ride-option-card card-extra" href="#" aria-label="Explore Extra+ rides">
             <div class="ride-visual">
@@ -164,8 +166,10 @@
                 <img src="https://proximaride.com/home_page_icons/1737121041-1737120219-heart.png" alt="">
               </span>
             </div>
-            <h3>Extra+</h3>
-            <p>Premium rides with added comfort and flexibility.</p>
+            <div class="ride-card-body">
+              <h3>Extra+</h3>
+              <p>Premium rides with added comfort and flexibility.</p>
+            </div>
           </a>
           <a class="ride-option-card card-local" href="#" aria-label="Explore ProximaLocal rides">
             <div class="ride-visual">
@@ -174,8 +178,10 @@
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
             </div>
-            <h3>ProximaLocal</h3>
-            <p>Short-distance rides for your everyday travel needs.</p>
+            <div class="ride-card-body">
+              <h3>ProximaLocal</h3>
+              <p>Short-distance rides for your everyday travel needs.</p>
+            </div>
           </a>
         </div>
       </div>
@@ -191,51 +197,33 @@
             <span class="trust-icon" aria-hidden="true">
               <img src="https://proximaride.com/home_page_icons/1737362174-71-1-profile-verification.png" alt="">
             </span>
-            <div>
-              <h3>Profile Verification</h3>
-              <p>Verified members for safer rides.</p>
-            </div>
+            <h3>Profile Verification</h3>
+            <p>Verified members for safer rides.</p>
+            <a href="#" class="trust-link">Learn more</a>
           </article>
           <article class="trust-item">
             <span class="trust-icon" aria-hidden="true">
               <img src="https://proximaride.com/home_page_icons/1737362218-54-insurance.png" alt="">
             </span>
-            <div>
-              <h3>Insurance Coverage</h3>
-              <p>Extra peace of mind on every trip.</p>
-            </div>
+            <h3>Insurance Coverage</h3>
+            <p>Extra peace of mind on every trip.</p>
+            <a href="#" class="trust-link">Learn more</a>
           </article>
           <article class="trust-item">
             <span class="trust-icon" aria-hidden="true">
               <img src="https://proximaride.com/home_page_icons/1737362199-71-2-policies-that-protect-you.png" alt="">
             </span>
-            <div>
-              <h3>Fair Policies</h3>
-              <p>Clear rules that protect everyone.</p>
-            </div>
+            <h3>Fair Policies</h3>
+            <p>Clear rules that protect everyone.</p>
+            <a href="#" class="trust-link">How we protect you</a>
           </article>
           <article class="trust-item">
             <span class="trust-icon" aria-hidden="true">
               <img src="https://proximaride.com/home_page_icons/1737362234-26-2-headset-mic-circle.png" alt="">
             </span>
-            <div>
-              <h3>We&rsquo;re Here to Help</h3>
-              <p>Friendly support whenever you need it.</p>
-            </div>
-          </article>
-        </div>
-        <div class="trust-highlights">
-          <article class="trust-mini">
-            <img src="https://proximaride.com/home_page_icons/1737362250-5-travelling%20safe.png" alt="Traveling safe icon">
-            <h4>Traveling Safe</h4>
-          </article>
-          <article class="trust-mini">
-            <img src="https://proximaride.com/home_page_icons/1737362267-7-affordable.png" alt="Affordable icon">
-            <h4>Affordable</h4>
-          </article>
-          <article class="trust-mini">
-            <img src="https://proximaride.com/home_page_icons/1737362283-8-reliable.png" alt="Reliable icon">
-            <h4>Reliable</h4>
+            <h3>We&rsquo;re Here to Help</h3>
+            <p>Friendly support whenever you need it.</p>
+            <a href="#" class="trust-link">Get support</a>
           </article>
         </div>
       </div>
@@ -329,11 +317,14 @@
     </section>
 
     <section class="section-block final-cta" id="final-cta">
-      <div class="section-shell final-cta-shell">
-        <h2>Ready to Ride?</h2>
-        <div class="final-cta-actions">
-          <a class="pill primary cta-primary" href="#">Find a Ride</a>
-          <a class="pill secondary cta-secondary" href="#">Post a Ride</a>
+      <div class="section-shell">
+        <div class="final-cta-card">
+          <h2>Ready to Ride<span class="cta-dot">.</span></h2>
+          <p class="cta-subtext">Join thousands of members sharing rides across Canada with ProximaRide.</p>
+          <div class="final-cta-actions">
+            <a class="cta-btn cta-primary" href="#">Find a Ride</a>
+            <a class="cta-btn cta-secondary" href="#">Post a Ride</a>
+          </div>
         </div>
       </div>
     </section>
